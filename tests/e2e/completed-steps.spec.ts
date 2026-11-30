@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 const next = (page: Page) => page.getByRole('button', { name: 'Suivant', exact: true }).click();
 
-test('validated steps stay read-only after browsing and reloading, including the shirt preview', async ({
+test('validated checks stay read-only; locker rooms, colours and shirt stay editable', async ({
   page,
 }) => {
   await page.goto('/demo');
@@ -12,11 +12,11 @@ test('validated steps stay read-only after browsing and reloading, including the
   await next(page);
   await page.getByLabel('Numéro de mon vestiaire').fill('A2');
   await page.getByRole('button', { name: 'Valider cette étape', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Étape validée', exact: true })).toBeVisible();
-  await expect(page.getByLabel('Numéro de mon vestiaire')).toBeDisabled();
+  await page.getByLabel('Numéro de mon vestiaire').fill('B7');
+  await page.getByRole('button', { name: 'Enregistrer les modifications', exact: true }).click();
   await page.reload();
-  await expect(page.getByLabel('Numéro de mon vestiaire')).toHaveValue('A2');
-  await expect(page.getByLabel('Numéro de mon vestiaire')).toBeDisabled();
+  await expect(page.getByLabel('Numéro de mon vestiaire')).toHaveValue('B7');
+  await expect(page.getByLabel('Numéro de mon vestiaire')).toBeEnabled();
   await next(page);
   await expect(page.getByLabel('Vestiaire · Paris 13 Atletico')).toBeEnabled();
   await next(page);
@@ -50,29 +50,21 @@ test('validated steps stay read-only after browsing and reloading, including the
   await page.getByRole('button', { name: 'Précédent', exact: true }).click();
   await page.getByRole('button', { name: 'Valider cette étape', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Étape validée', exact: true })).toBeVisible();
-  for (const button of await page.locator('.kit-control button').all())
-    await expect(button).toBeDisabled();
+  const blue = page
+    .getByRole('region', { name: 'Domicile · Paris 13 Atletico' })
+    .getByRole('group', { name: 'Joueurs', exact: true })
+    .getByRole('button', { name: 'bleu', exact: true });
+  await blue.click();
+  await expect(blue).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Conforme / fait', exact: true })).toBeDisabled();
   await next(page);
-  await expect(page.locator('.jersey-preview')).toBeVisible();
-  for (const button of await page.locator('.jersey-preview button').all())
-    await expect(button).toBeDisabled();
-  const shirt = await page.locator('.jersey-preview h1').innerText();
-  expect(shirt).toBe(chosenShirt);
-  await page.getByRole('group', { name: 'Choisir le maillot', exact: true }).focus();
-  await page.keyboard.press('ArrowLeft');
-  await page.locator('.jersey-slider').evaluate((slider) => {
-    const touch = (x: number) =>
-      new Touch({ identifier: 1, target: slider, clientX: x, clientY: 200 });
-    slider.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch(100)] }));
-    slider.dispatchEvent(
-      new TouchEvent('touchend', { bubbles: true, changedTouches: [touch(300)] }),
-    );
-  });
-  await expect(page.locator('.jersey-preview h1')).toHaveText(shirt);
+  await expect(page.locator('.jersey-preview h1')).toHaveText(chosenShirt);
+  const first = page.locator('.jersey-pagination button').first();
+  const firstShirt = (await first.getAttribute('aria-label'))!.replace('Choisir ', '');
+  await first.click();
+  await expect(page.locator('.jersey-preview h1')).toHaveText(firstShirt);
   await page.reload();
-  await expect(page.locator('.jersey-preview h1')).toHaveText(shirt);
-  for (const button of await page.locator('.jersey-preview button').all())
-    await expect(button).toBeDisabled();
+  await expect(page.locator('.jersey-preview h1')).toHaveText(firstShirt);
   await next(page);
   await expect(
     page.getByRole('heading', { name: 'Prise en charge de la feuille', exact: true }),

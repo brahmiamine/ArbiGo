@@ -47,17 +47,23 @@ test('locker steps save independently offline, timing stays visible, and shell i
   await context.setOffline(true);
   await page.getByLabel('Numéro de mon vestiaire').fill('A2');
   await page.getByRole('button', { name: 'Valider cette étape', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Étape validée', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Enregistrer les modifications', exact: true }),
+  ).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Numéro de mon vestiaire')).toHaveValue('A2');
   await page.getByRole('button', { name: 'Suivant', exact: true }).click();
   await page.getByLabel('Vestiaire · Paris 13 Atletico').fill('3');
   await page.getByRole('button', { name: 'Valider cette étape', exact: true }).click();
   // Missing visitor room must not validate the stage.
-  await expect(page.getByRole('button', { name: 'Étape validée', exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Enregistrer les modifications', exact: true }),
+  ).toHaveCount(0);
   await page.getByLabel('Vestiaire · FC Belleville').fill('4');
   await page.getByRole('button', { name: 'Valider cette étape', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Étape validée', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Enregistrer les modifications', exact: true }),
+  ).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Vestiaire · Paris 13 Atletico')).toHaveValue('3');
   await expect(page.getByLabel('Vestiaire · FC Belleville')).toHaveValue('4');
@@ -74,8 +80,7 @@ test('locker steps save independently offline, timing stays visible, and shell i
   await page.screenshot({ path: 'test-results/locker-steps-471.png', fullPage: true });
   await page.getByRole('button', { name: 'Précédent', exact: true }).click();
   await expect(page.getByLabel('Numéro de mon vestiaire')).toHaveValue('A2');
-  await expect(page.getByLabel('Numéro de mon vestiaire')).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Étape validée', exact: true })).toBeDisabled();
+  await expect(page.getByLabel('Numéro de mon vestiaire')).toBeEnabled();
   await page.reload();
   await expect(page.getByLabel('Numéro de mon vestiaire')).toHaveValue('A2');
   await context.setOffline(false);

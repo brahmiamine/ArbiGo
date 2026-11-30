@@ -101,6 +101,16 @@ export function StepSettings({ onDone }: { onDone: () => void }) {
           />
           Check-out SPORTCASH après le coup d’envoi
         </label>
+        <label className="checkout-setting">
+          <input
+            type="checkbox"
+            checked={settings.keysEnabled}
+            onChange={(event) =>
+              setSettings((current) => ({ ...current, keysEnabled: event.target.checked }))
+            }
+          />
+          Remise des clés du vestiaire à la fin
+        </label>
         <div className="row-actions">
           <Button
             type="button"

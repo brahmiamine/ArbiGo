@@ -139,7 +139,7 @@ export function StatsScreen() {
             <h2>À compléter</h2>
             <Tiles
               items={[
-                ['Check-out à faire', s.toDo.checkout],
+                ['Check-out / clés à faire', s.toDo.checkout],
                 ['Indemnités à saisir', s.toDo.indemnity],
                 ['Débriefs à faire', s.toDo.debrief],
               ]}

@@ -25,7 +25,6 @@ export function LockerRooms({
   const [duplicate, setDuplicate] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (completed) return;
     const data = new FormData(event.currentTarget);
     const rooms = referee
       ? { referee: String(data.get('referee')).trim() }
@@ -47,7 +46,6 @@ export function LockerRooms({
             pattern={'.*\\S.*'}
             autoComplete="off"
             placeholder="Ex. 3 ou A2"
-            disabled={completed}
           />
         </label>
       ))}
@@ -59,9 +57,9 @@ export function LockerRooms({
           Les trois vestiaires doivent être différents.
         </p>
       )}
-      <Button type="submit" disabled={completed}>
+      <Button type="submit">
         <Check size={19} />
-        {completed ? 'Étape validée' : 'Valider cette étape'}
+        {completed ? 'Enregistrer les modifications' : 'Valider cette étape'}
       </Button>
     </form>
   );

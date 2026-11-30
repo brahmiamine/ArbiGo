@@ -1,4 +1,5 @@
 export const errorMessages: Record<string, string> = {
+  KEYS_UNAVAILABLE: 'La remise des clés se confirme après le coup d’envoi.',
   CHECKOUT_UNAVAILABLE: 'Le check-out est disponible après le coup d’envoi.',
   LOCKER_ROOMS_DUPLICATE: 'Les trois vestiaires doivent être différents.',
   LOCKER_ROOMS_REQUIRED: 'Renseignez les numéros des vestiaires pour valider cette étape.',

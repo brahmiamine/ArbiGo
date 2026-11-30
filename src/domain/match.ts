@@ -127,7 +127,14 @@ export function applyOperation(match: Match, op: Operation): Match {
   if (
     match.status !== 'DRAFT' &&
     match.status !== 'ACTIVE' &&
-    !['NOTE', 'DEBRIEF', 'FINISH_MATCH', 'SPORTCASH_CHECKOUT', 'INDEMNITY'].includes(a.type)
+    ![
+      'NOTE',
+      'DEBRIEF',
+      'FINISH_MATCH',
+      'SPORTCASH_CHECKOUT',
+      'KEYS_RETURNED',
+      'INDEMNITY',
+    ].includes(a.type)
   )
     throw new Error('CLOSED');
   if (
@@ -153,10 +160,9 @@ export function applyOperation(match: Match, op: Operation): Match {
       const code = 'referee' in rooms ? 'referee-locker' : 'team-lockers';
       if (!m.template.steps.some((step) => step.code === code && step.kind === 'locker'))
         throw new Error('STEP_UNKNOWN');
-      assertStepEditable(m, code);
       m.lockerRooms = { ...m.lockerRooms, ...rooms };
       if (hasDuplicateRooms(m.lockerRooms)) throw new Error('LOCKER_ROOMS_DUPLICATE');
-      m.runs[code].completedAt = at;
+      m.runs[code].completedAt ??= at;
       break;
     }
     case 'START':
@@ -178,7 +184,6 @@ export function applyOperation(match: Match, op: Operation): Match {
       break;
     }
     case 'SELECT_SHIRT': {
-      assertStepEditable(m, 'kit');
       if (!m.bag.some((item) => item.id === a.itemId && item.type === 'SHIRT'))
         throw new Error('SHIRT_UNAVAILABLE');
       m.selectedShirtId = a.itemId;
@@ -257,7 +262,6 @@ export function applyOperation(match: Match, op: Operation): Match {
       break;
     }
     case 'COLORS': {
-      assertStepEditable(m, 'kit');
       const outfit = rankOutfits(m.outfits, m.bag, a.colors).find(
         (o) => o.id === a.selectedOutfitId,
       );
@@ -302,10 +306,15 @@ export function applyOperation(match: Match, op: Operation): Match {
       m.closedAt = at;
       m.runs.final.completedAt = at;
       m.checkout ??= { enabled: m.stepPreferences?.checkoutEnabled ?? true };
+      m.keys ??= { enabled: m.stepPreferences?.keysEnabled ?? true };
       break;
     case 'SPORTCASH_CHECKOUT':
       if (m.status !== 'COMPLETED' || !m.checkout?.enabled) throw new Error('CHECKOUT_UNAVAILABLE');
       m.checkout.completedAt ??= at;
+      break;
+    case 'KEYS_RETURNED':
+      if (m.status !== 'COMPLETED' || !m.keys?.enabled) throw new Error('KEYS_UNAVAILABLE');
+      m.keys.completedAt ??= at;
       break;
     case 'CLOSE':
       if (!a.comment.trim()) throw new Error('COMMENT_REQUIRED');
@@ -341,8 +350,10 @@ export function applyOperation(match: Match, op: Operation): Match {
   m.appliedOperations.push(op.id);
   return m;
 }
+const pending = (task: Match['checkout']) => !!task?.enabled && !task.completedAt;
+/** Check-out SPORTCASH ou remise des clés encore à confirmer après le coup d’envoi. */
 export function requiresCheckout(match: Match) {
-  return match.status === 'COMPLETED' && !!match.checkout?.enabled && !match.checkout.completedAt;
+  return match.status === 'COMPLETED' && (pending(match.checkout) || pending(match.keys));
 }
 export function summarize(match: Match) {
   const relevant = match.template.steps.filter((s) => s.kind !== 'final');

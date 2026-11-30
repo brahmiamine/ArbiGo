@@ -173,6 +173,7 @@ test('real account: SMTP verification, authentication, match, reset, export and 
     ...preparationActions(match),
     { type: 'KICKOFF', acknowledged: true },
     { type: 'SPORTCASH_CHECKOUT' },
+    { type: 'KEYS_RETURNED' },
     { type: 'FINISH_MATCH' },
     {
       type: 'DEBRIEF',
@@ -224,6 +225,7 @@ test('real account: SMTP verification, authentication, match, reset, export and 
     ...preparationActions(secondMatch),
     { type: 'KICKOFF', acknowledged: true },
     { type: 'SPORTCASH_CHECKOUT' },
+    { type: 'KEYS_RETURNED' },
     { type: 'FINISH_MATCH' },
   ]) {
     const response = await page.request.post('/api/sync/batch', {

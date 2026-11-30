@@ -66,12 +66,8 @@ it.each(['FOOT_11', 'FOOT_8', 'FUTSAL'] as const)(
           reason: 'Autre',
         })),
       ),
-      { type: 'LOCKER_ROOMS', rooms: { referee: 'B2' } },
-      { type: 'LOCKER_ROOMS', rooms: { home: '5', away: '6' } },
       { type: 'BRIEFING', stepCode: 'captains' },
       { type: 'BRIEFING', stepCode: 'assistants' },
-      { type: 'COLORS', colors: { ...match.colors, home: ['bleu'] } },
-      { type: 'SELECT_SHIRT', itemId: 'shirt-black' },
       { type: 'WARMUP', phase: 0, command: 'START' },
     ];
     for (const action of edits)

@@ -78,6 +78,7 @@ it('validates settings and preserves a manual final action even when all prepara
   const settings = normalizeStepPreferences();
   settings.disabled = [...settings.order];
   settings.checkoutEnabled = false;
+  settings.keysEnabled = false;
   const m = fresh(settings);
   expect(m.template.steps.map((s) => s.code)).toEqual(['final']);
   expect(summarize(m).complete).toBe(true);
@@ -98,13 +99,15 @@ it('opens a persistent checkout after kickoff, respects ownership and replay, an
   ).toThrow('DEVICE_REVOKED');
   const checkout = op(m, { type: 'SPORTCASH_CHECKOUT' });
   m = applyOperation(m, checkout);
+  expect(requiresCheckout(m)).toBe(true);
+  m = act(m, { type: 'KEYS_RETURNED' });
   expect(requiresCheckout(m)).toBe(false);
   expect(applyOperation(m, checkout)).toBe(m);
   const second = { ...op(m, { type: 'SPORTCASH_CHECKOUT' }), occurredAt: '2026-12-01T14:30:00Z' };
   expect(applyOperation(m, second).checkout?.completedAt).toBe(checkout.occurredAt);
   expect(m.closedAt).toBe(before.closedAt);
   expect(m.runs).toEqual(before.runs);
-  expect(requiresCheckout({ ...before, checkout: undefined })).toBe(false);
+  expect(requiresCheckout({ ...before, checkout: undefined, keys: undefined })).toBe(false);
   // A pending event from an older client can still preserve its finish/debrief data.
   expect(act(before, { type: 'FINISH_MATCH' }).finishedAt).toBeTruthy();
 });

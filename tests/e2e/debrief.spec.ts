@@ -59,6 +59,7 @@ async function finishMatch(page: Page) {
     page.getByRole('heading', { name: 'Check-out SPORTCASH', exact: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Confirmer mon check-out', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirmer la remise des clés', exact: true }).click();
   await page.getByRole('button', { name: 'Saisir plus tard', exact: true }).click();
   await history(page);
   await expect(page.getByRole('button', { name: 'Ouvrir le débrief', exact: true })).toHaveCount(0);

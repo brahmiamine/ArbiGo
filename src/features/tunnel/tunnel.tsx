@@ -246,6 +246,8 @@ function TunnelContent({ match: m }: { match: Match }) {
   });
   const readonly = m.ownerDeviceId !== app.deviceId;
   const completed = !!m.runs[step.code].completedAt;
+  // Vestiaires et couleurs restent modifiables après validation, jusqu’au coup d’envoi.
+  const editable = step.kind === 'locker' || step.kind === 'kit';
   const showJersey = !readonly && step.kind === 'kit' && jerseyPreview;
   const briefing = step.code === 'captains' || step.code === 'assistants';
   const body = useRef<HTMLElement>(null);
@@ -373,7 +375,7 @@ function TunnelContent({ match: m }: { match: Match }) {
         {showJersey ? (
           <JerseyPreview
             match={m}
-            busy={busy || completed}
+            busy={busy}
             onSelect={(itemId) => act({ type: 'SELECT_SHIRT', itemId })}
           />
         ) : (
@@ -414,8 +416,19 @@ function TunnelContent({ match: m }: { match: Match }) {
                 </div>
                 <StepStatusBadge match={m} step={step} />
               </div>
-              {completed && <p className="muted">Étape validée : consultation uniquement.</p>}
-              <fieldset className="step-fieldset" disabled={readonly || busy || completed}>
+              {completed && (
+                <p className="muted">
+                  {step.kind === 'locker'
+                    ? 'Étape validée : les numéros restent modifiables.'
+                    : step.kind === 'kit'
+                      ? 'Étape validée : les couleurs restent modifiables.'
+                      : 'Étape validée : consultation uniquement.'}
+                </p>
+              )}
+              <fieldset
+                className="step-fieldset"
+                disabled={readonly || busy || (completed && !editable)}
+              >
                 {step.kind === 'locker' && <LockerRooms match={m} code={step.code} act={act} />}
                 {step.kind === 'checkin' && (
                   <div className="sportcash-checkin">
@@ -433,16 +446,19 @@ function TunnelContent({ match: m }: { match: Match }) {
                 {step.kind === 'kit' && <KitControl m={m} act={act} />}
                 {step.kind === 'warmup' && <Warmup m={m} act={act} />}
                 {briefing && <Briefing match={m} step={step} />}
-                {!briefing &&
-                  step.controls.map((control) => (
-                    <CheckControl
-                      key={control.code}
-                      match={m}
-                      step={step}
-                      control={control}
-                      act={act}
-                    />
-                  ))}
+                {!briefing && (
+                  <fieldset className="step-fieldset" disabled={completed}>
+                    {step.controls.map((control) => (
+                      <CheckControl
+                        key={control.code}
+                        match={m}
+                        step={step}
+                        control={control}
+                        act={act}
+                      />
+                    ))}
+                  </fieldset>
+                )}
                 {step.kind === 'arrival' && (
                   <div className="arrival-details">
                     <MapMark />
@@ -1066,7 +1082,8 @@ function FinalReview({
         onClick={async () => {
           if (
             (await act({ type: 'KICKOFF', acknowledged: ack })) &&
-            m.stepPreferences?.checkoutEnabled === false
+            m.stepPreferences?.checkoutEnabled === false &&
+            m.stepPreferences.keysEnabled === false
           )
             app.setActiveId(null);
         }}

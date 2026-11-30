@@ -28,10 +28,13 @@ export const stepPreferencesSchema = z
     order: uniqueCodes,
     disabled: uniqueCodes,
     checkoutEnabled: z.boolean().default(true),
+    keysEnabled: z.boolean().default(true),
   })
   .strict();
 export type StepPreferences = z.infer<typeof stepPreferencesSchema>;
-export function normalizeStepPreferences(input?: StepPreferences): StepPreferences {
+export function normalizeStepPreferences(
+  input?: z.input<typeof stepPreferencesSchema>,
+): StepPreferences {
   const parsed = stepPreferencesSchema.parse(input ?? { order: [], disabled: [] });
   return {
     ...parsed,

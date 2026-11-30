@@ -109,6 +109,7 @@ export interface Match extends MatchInput {
   selectedShirtId?: string;
   stepPreferences?: StepPreferences;
   checkout?: { enabled: boolean; completedAt?: string };
+  keys?: { enabled: boolean; completedAt?: string };
   lockerRooms?: Partial<Record<'referee' | 'home' | 'away', string>>;
   currentStep: number;
   runs: Record<string, StepRun>;
@@ -153,6 +154,7 @@ export type OperationInput =
   | { type: 'WARMUP'; phase: number; command: 'START' | 'PAUSE' | 'RESUME' | 'FINISH' }
   | { type: 'KICKOFF'; acknowledged: boolean }
   | { type: 'SPORTCASH_CHECKOUT' }
+  | { type: 'KEYS_RETURNED' }
   | { type: 'CLOSE'; reason: 'CANCELED' | 'POSTPONED' | 'OTHER'; comment: string }
   | { type: 'NOTE'; content: string }
   | { type: 'INDEMNITY'; amount: number | null; payment?: PaymentMethod }

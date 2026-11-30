@@ -11,6 +11,7 @@ it('stores each match report independently in MariaDB and restores the saved ver
   const settings = normalizeStepPreferences();
   settings.disabled = [...settings.order];
   settings.checkoutEnabled = false;
+  settings.keysEnabled = false;
   await db.user.create({
     data: {
       id: userId,

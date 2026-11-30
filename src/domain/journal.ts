@@ -122,6 +122,13 @@ export function buildJournal(match: Match): JournalEntry[] {
       title: 'Check-out SPORTCASH confirmé',
       details: [],
     });
+  if (match.keys?.completedAt)
+    entries.push({
+      at: match.keys.completedAt,
+      kind: 'after',
+      title: 'Clés du vestiaire rendues',
+      details: [],
+    });
   if (match.finishedAt)
     entries.push({ at: match.finishedAt, kind: 'after', title: 'Match terminé', details: [] });
   for (const note of match.notes)

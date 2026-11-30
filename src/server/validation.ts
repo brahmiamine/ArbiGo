@@ -9,6 +9,7 @@ const colors = z.record(
 export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('START') }),
   z.object({ type: z.literal('SPORTCASH_CHECKOUT') }),
+  z.object({ type: z.literal('KEYS_RETURNED') }),
   z.object({ type: z.literal('ADD_LOCKER_STEPS') }),
   z.object({ type: z.literal('ADD_SPORTCASH_STEP') }),
   z.object({ type: z.literal('LOCKER_ROOMS'), rooms: lockerRoomsSchema }),

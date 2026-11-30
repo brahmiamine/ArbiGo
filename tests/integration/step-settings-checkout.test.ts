@@ -79,6 +79,8 @@ it('keeps per-user settings private and snapshots enabled stages, then transfers
     expect(
       await db.matchEvent.count({ where: { matchId: m.id, type: 'SPORTCASH_CHECKOUT' } }),
     ).toBe(1);
+    m = (await syncOne(userId, operation({ type: 'KEYS_RETURNED' }, secondId))).match;
+    expect(m.keys?.completedAt).toBeTruthy();
     await expect(transferTunnel(userId, m.id, deviceId, m.version)).rejects.toThrow('CLOSED');
     expect((await syncOne(userId, operation({ type: 'START' }, deviceId, extra))).status).toBe(
       'APPLIED',
