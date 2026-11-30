@@ -185,6 +185,13 @@ export function Profile({
           </Button>
         </section>
         <section hidden={section !== 'matches'} className="panel">
+          <h2>Clubs</h2>
+          <Button variant="secondary" onClick={() => app.setTab('clubs')}>
+            <Pencil size={17} />
+            Gérer les clubs
+          </Button>
+        </section>
+        <section hidden={section !== 'matches'} className="panel">
           <h2>Mes consignes</h2>
           <Button variant="secondary" onClick={() => setBriefings(true)}>
             <Pencil size={17} />

@@ -13,6 +13,7 @@ import type { ProfilePreferences } from '@/domain/profile';
 import type { Match, Operation, Practice } from '@/domain/types';
 import { currentInventory } from './inventory';
 import { assertMatchLogosOwned } from './match-logos';
+import { rememberClubs } from './clubs';
 import { operationSchema } from './validation';
 import { scheduleNotifications } from './notifications';
 const json = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
@@ -53,6 +54,7 @@ export async function newMatch(userId: string, input: unknown) {
     });
     await scheduleNotifications(match, tx);
   });
+  await rememberClubs(userId, parsed);
   return match;
 }
 export async function selectTemplate(practice: Practice) {

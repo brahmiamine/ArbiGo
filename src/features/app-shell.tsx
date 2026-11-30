@@ -18,6 +18,7 @@ import { InventoryScreen } from './bag/inventory';
 import { IndemnityScreen } from './indemnity';
 import { StatsScreen } from './stats';
 import { Profile } from './profile';
+import { ClubsScreen } from './clubs';
 import { ProfileAvatar } from './media';
 import { Tunnel } from './tunnel/tunnel';
 import { SportcashCheckout } from './tunnel/checkout';
@@ -104,7 +105,11 @@ function Shell() {
     new URLSearchParams(window.location.search).get('quiz') ?? '',
   );
   // Les pages ouvertes depuis l'accueil gardent « Accueil » en surbrillance.
-  const section = HOME_CHILDREN.includes(app.tab) ? 'home' : app.tab;
+  const section = HOME_CHILDREN.includes(app.tab)
+    ? 'home'
+    : app.tab === 'clubs'
+      ? 'profile'
+      : app.tab;
   const current = (id: string) => (app.tab === id ? 'page' : section === id ? 'true' : undefined);
   return (
     <div className="app-layout">
@@ -183,6 +188,8 @@ function Shell() {
             )
           ) : app.tab === 'documents' ? (
             <QuizScreen key="documents" area="documents" />
+          ) : app.tab === 'clubs' ? (
+            <ClubsScreen />
           ) : app.tab === 'bag' ? (
             <InventoryScreen />
           ) : app.tab === 'stats' ? (

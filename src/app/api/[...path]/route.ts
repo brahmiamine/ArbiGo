@@ -19,6 +19,7 @@ import { rateLimit } from '@/server/accounts';
 import { currentInventory } from '@/server/inventory';
 import { upgradeInventory } from '@/domain/equipment';
 import { updateUserProfile } from '@/server/profile';
+import { deleteClub, listClubs, rememberClubs, updateClub } from '@/server/clubs';
 import { scheduleNotifications } from '@/server/notifications';
 type Context = { params: Promise<{ path: string[] }> };
 const json = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
@@ -38,6 +39,10 @@ export async function GET(r: Request, c: Context) {
       return ok(
         path[0] === 'inventory' ? inventory : inventory[path[0] as 'equipment' | 'outfits'],
       );
+    }
+    if (path[0] === 'clubs') {
+      const query = new URL(r.url).searchParams;
+      return ok(await listClubs(uid, query.get('q') ?? '', Number(query.get('page') ?? 1)));
     }
     if (path[0] === 'devices')
       return ok(
@@ -107,6 +112,10 @@ async function mutate(r: Request, c: Context, method: string) {
     if (path[0] === 'me' && method === 'PATCH') {
       const profile = await updateUserProfile(uid, b);
       return ok({ ...profile, vapidPublicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '' });
+    }
+    if (path[0] === 'clubs' && path[1]) {
+      if (method === 'PATCH') return ok(await updateClub(uid, path[1], b));
+      if (method === 'DELETE') return ok(await deleteClub(uid, path[1]));
     }
     if (path[0] === 'devices') {
       if (method === 'POST') {
@@ -207,6 +216,7 @@ async function mutate(r: Request, c: Context, method: string) {
           await tx.notificationJob.deleteMany({ where: { matchId: old.id, sentAt: null } });
           await scheduleNotifications(next, tx);
         });
+        await rememberClubs(uid, input);
         return ok(next, next.version);
       }
       // Explicit endpoints share the exact same validated event pipeline as offline batches.

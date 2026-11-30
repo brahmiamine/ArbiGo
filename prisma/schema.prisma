@@ -20,6 +20,7 @@ model User {
   matches Match[]
   operations SyncOperation[]
   media MediaAsset[]
+  clubs Club[]
 }
 model AccountToken {
   id String @id @default(uuid()) @db.VarChar(36)
@@ -87,6 +88,14 @@ model MediaAsset {
   hash String @db.Char(64)
   createdAt DateTime @default(now())
   @@index([userId])
+}
+model Club {
+  id String @id @default(uuid()) @db.VarChar(36)
+  userId String @db.VarChar(36)
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  name String @db.VarChar(100)
+  logoId String? @db.VarChar(36)
+  @@unique([userId,name])
 }
 model PushSubscription {
   id String @id @default(uuid()) @db.VarChar(36)

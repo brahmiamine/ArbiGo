@@ -1,4 +1,5 @@
 export const errorMessages: Record<string, string> = {
+  CLUB_EXISTS: 'Un autre club porte déjà ce nom.',
   KEYS_UNAVAILABLE: 'La remise des clés se confirme après le coup d’envoi.',
   CHECKOUT_UNAVAILABLE: 'Le check-out est disponible après le coup d’envoi.',
   LOCKER_ROOMS_DUPLICATE: 'Les trois vestiaires doivent être différents.',
